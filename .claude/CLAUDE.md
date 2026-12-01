@@ -1,4 +1,4 @@
-# canvas-claude-skill
+# uia-canvas-claude
 
 Claude Code plugin + marketplace. `canvas_mcp.py` (PEP 723 uv script): browser login → session cookies → Canvas REST API, as CLI and stdio MCP server. `skills/canvas/`: one .md per Canvas page.
 

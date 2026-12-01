@@ -1,5 +1,5 @@
 {
-  "name": "canvas-claude-skill",
+  "name": "uia-canvas-claude",
   "description": "Canvas LMS plugin for Claude Code (UiA).",
   "owner": {
     "name": "swstl"
