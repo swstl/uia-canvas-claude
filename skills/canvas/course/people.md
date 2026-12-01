@@ -1,14 +1,18 @@
 # People (Personer)
 
-Canvas page: `/courses/:course_id/users`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/courses/<id>/users` · Read with: `canvas_get`
+Tab in 32 of 41 courses (24 to 780 people). Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
 ## What is here
-Teachers, teaching assistants and students in the course, and the course's sections and groups.
+Teachers, teaching assistants and students in the course, its sections, and its groups (project
+groups, lab groups).
 
-## How to fetch it
-- `courses/:course_id/users?include[]=enrollments&per_page=100`: everyone. Add `enrollment_type[]=teacher` (or ta, student) to filter, `search_term=<name>` to search.
-- `courses/:course_id/sections`, `courses/:course_id/groups`
+## How to read it
+- Teachers only: `canvas_get courses/<id>/users params={"enrollment_type[]": ["teacher", "ta"]} fields=["id","name"]`
+- Everyone (big): add `all_pages=true` and `fields=["id","name"]`; search: `params={"search_term": "name"}`.
+- Sections: `courses/<id>/sections`. Groups: `courses/<id>/groups` (up to 304 in one course) and
+  your own groups: `users/self/groups` (global/groups.md).
 
 ## Notes
-<!-- Fill in after testing. -->
+- When the People tab is hidden, `users` and `groups` return 403 (8 courses); `sections` still works.
+- Use `fields`: user objects are small but lists are long.

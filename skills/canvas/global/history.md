@@ -1,13 +1,8 @@
 # History (Historikk)
 
-Canvas page: `/history`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/history` · `canvas_get users/self/history`
+Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
-## What is here
-Pages you recently opened in Canvas.
-
-## How to fetch it
-- `users/self/history`: asset_name, asset_readable_category, visited_url, visited_at, context_name.
-
-## Notes
-<!-- Fill in after testing. -->
+Pages the user opened recently. The endpoint answered with an empty list in the survey, and
+`users/self/page_views` is 403, so recent activity is better found through `canvas_announcements`,
+`canvas_upcoming` and `users/self/activity_stream`.

@@ -5,3 +5,5 @@
 - Check: `claude plugin validate .` and `claude plugin validate .claude-plugin/marketplace.json`; smoke-test load with `claude -p --plugin-dir <repo> "<list canvas tools>"`. (2026-12-01)
 - MCP server startup limit is 30 s (MCP_TIMEOUT); the browser login must stay inside the tool call, never at startup. Tool timeout ~28 h, stdio idle 30 min. (2026-12-01)
 - Bump `version` in plugin.json on each release, or installed users stay on the old one. (2026-12-01)
+- SKILL.md `allowed-tools` lists every tool by full name; add the new name there when adding a tool to TOOLS in canvas_mcp.py. (2026-12-02)
+- Re-survey Canvas with a scratch script that imports canvas_mcp and calls `_get` (no login window); the page files' numbers come from a 41-course survey on 2026-12-02. (2026-12-02)

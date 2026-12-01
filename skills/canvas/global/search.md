@@ -1,14 +1,9 @@
-# Search (Søk)
+# Search (Søk, global menu)
 
-Canvas page: global menu "Søk"
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Global menu item, external tool (id 2367, "Søk") · Read with: `canvas_search`
+Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
-## What is here
-Unknown yet: may be Canvas Smart Search or an external search tool at UiA. Open it in the browser once to see.
-
-## How to fetch it
-- Course-level Smart Search, if UiA has it on: `courses/:course_id/smartsearch?q=<text>`.
-- Otherwise search by listing the content (modules, pages, assignments) and filtering it yourself.
-
-## Notes
-<!-- Fill in after testing. -->
+UiA's search launched from the global menu. As an external tool its results are not reachable
+through the API. `canvas_search(query, all_courses=true)` does the same job across every course:
+titles and text of module items, files, pages, assignments, announcements and discussions, plus
+IgniteAI smart search.

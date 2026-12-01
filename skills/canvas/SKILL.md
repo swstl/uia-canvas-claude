@@ -1,74 +1,92 @@
 ---
 name: canvas
-description: Use when the user asks about anything on Canvas (UiA's learning platform, uia.instructure.com) - their courses, assignments, deadlines, announcements, modules, lecture material, discussions, grades, classmates and teachers, calendar or inbox messages - or pastes a Canvas link.
-allowed-tools: mcp__plugin_canvas_canvas__canvas_get
+description: Use when the user asks about anything on Canvas (UiA's learning platform, uia.instructure.com) - their courses, assignments, deadlines, what is due, results and teacher feedback, announcements, lecture slides and course material, modules, discussions, grades, classmates and teachers, groups, calendar, inbox messages or submitted files - or pastes a Canvas link.
+allowed-tools: mcp__plugin_canvas_canvas__canvas_courses mcp__plugin_canvas_canvas__canvas_course mcp__plugin_canvas_canvas__canvas_announcements mcp__plugin_canvas_canvas__canvas_modules mcp__plugin_canvas_canvas__canvas_assignments mcp__plugin_canvas_canvas__canvas_submission mcp__plugin_canvas_canvas__canvas_grades mcp__plugin_canvas_canvas__canvas_upcoming mcp__plugin_canvas_canvas__canvas_search mcp__plugin_canvas_canvas__canvas_download mcp__plugin_canvas_canvas__canvas_inbox mcp__plugin_canvas_canvas__canvas_get mcp__plugin_canvas_canvas__canvas_login
 ---
 
 # Canvas
 
-Read the user's Canvas through one MCP tool, `canvas_get` (full name
-`mcp__plugin_canvas_canvas__canvas_get`). It does a GET on the Canvas REST API as the user and
-returns JSON. It cannot post, submit or change anything.
+Read the user's Canvas (UiA) through the `canvas` MCP tools (full names
+`mcp__plugin_canvas_canvas__<tool>`). They read as the user and cannot post, submit or change anything,
+except `canvas_download`, which saves a file to disk.
 
-## Calling it
+## Tools
 
-- `path`: an API path (`courses`, `/api/v1/courses/123/assignments`) or a Canvas page URL from the
-  browser (`https://uia.instructure.com/courses/123/discussion_topics/456`), which maps onto the
-  matching API path.
-- `params`: query parameters, e.g. `{"per_page": 100, "include[]": ["submission"]}`.
-- `all_pages`: true joins every page of a list. Use it with `per_page: 100` for full lists.
-- `fields`: keep only these keys of each object, e.g. `["id", "name", "due_at"]`. Use it on every
-  list call: full objects are large, and long lists overflow the tool result.
-- Text fields such as `message`, `description` and `body` are HTML. Summarise them; do not dump raw HTML.
+| Tool | Use it for |
+| --- | --- |
+| `canvas_courses(term)` | course ids/codes; `term="current"` (default), `"all"`, `"2026 VÅR"` |
+| `canvas_course(course)` | one course: its menu, Home text, grade, latest announcements, open work. **Start here** for a course |
+| `canvas_upcoming(days)` | what is due soon across all courses, plus missing work |
+| `canvas_announcements(course, days, full_text)` | teachers' messages (changes, exams, deadlines) |
+| `canvas_modules(course, module)` | course material week by week; the way to lecture files |
+| `canvas_assignments(course, status)` | assignments with your status, score and grade |
+| `canvas_submission(course, assignment)` | one assignment in full + your delivery, comments, rubric marks |
+| `canvas_grades(course)` | course totals |
+| `canvas_search(query, course, all_courses)` | find anything by words or meaning |
+| `canvas_download(file, dest_dir)` | save a file (by file_id) to `~/Downloads/canvas/`, then Read it |
+| `canvas_inbox(conversation, scope)` | Canvas messages, without marking them read |
+| `canvas_get(path, params, all_pages, fields, text)` | any other API endpoint; see the page files |
+| `canvas_login()` | force a new login |
+
+- `course` is an id, a Canvas URL or part of the code/name ("IKT999", "databases"). Most tools default
+  to this semester's courses when `course` is left out.
+- Times are local (Europe/Oslo). HTML comes back as plain text with links as "text (url)".
+- With `canvas_get`, always pass `fields` on lists and `text=true` on pages/messages.
 
 ## Login
 
-The first call, and the first call after the session expires, may open a browser window where the
-user logs in (Feide, then Microsoft with MFA). The call waits up to 5 minutes. If a call is slow,
-tell the user to look for that window. If it fails with a login error, ask them to try again.
+The first call, or the first after the session expires, may open a browser window for the user to
+log in (Feide, then Microsoft with MFA). The call waits up to 5 minutes. If a call is slow, tell the
+user to look for that window. After a login error, ask them to try again or use `canvas_login`.
 
-## Finding your way
+## Where things are
 
-Canvas pages map onto the files below. Open only the file for the page you need.
+| The user asks about | Look in |
+| --- | --- |
+| deadlines, what to do this week | `canvas_upcoming`, then `canvas_assignments(status="upcoming")` |
+| results, feedback, "did I pass X" | `canvas_assignments(status="graded")`, `canvas_submission`, `canvas_grades` |
+| what the teacher said about X | `canvas_announcements`, then `canvas_search` |
+| lecture slides, notes, exercises | `canvas_modules`, `canvas_download`; no modules → course Home |
+| course plan, exam form, literature | `canvas_course` (Home / syllabus), external/reading-list.md |
+| lecture times and rooms | not in Canvas: Timeplan (course/external/timetable.md) |
+| recordings | Panopto links in `canvas_modules` |
+| a file I handed in | `canvas_submission` or global/account-files.md (folder Innleveringer) |
+| messages | `canvas_inbox` |
+| something, somewhere | `canvas_search` (add `all_courses=true` for old courses) |
 
-1. Get the course id from [global/courses.md](global/courses.md) (or from a pasted URL).
-2. `courses/<id>/tabs` lists the menu that course really has, in order. Tabs with type `external`
-   are LTI tools whose content is outside Canvas.
-3. Open the file for that page and use the endpoints it lists.
+## Page files
 
-Global menu (left dark bar):
+Each Canvas page has a file with what it holds, how to read it and UiA specifics. Open the one you need.
 
-| Menu          | File |
-| ------------- | ---- |
-| Konto         | [global/account.md](global/account.md) |
-| Dashbord      | [global/dashboard.md](global/dashboard.md): to-do, missing work, planner, recent activity |
-| Emner         | [global/courses.md](global/courses.md): course ids, course menus |
-| Grupper       | [global/groups.md](global/groups.md) |
-| Kalender      | [global/calendar.md](global/calendar.md) |
-| Innboks       | [global/inbox.md](global/inbox.md) |
-| Historikk     | [global/history.md](global/history.md) |
-| Søk           | [global/search.md](global/search.md) |
-| Commons       | [global/commons.md](global/commons.md) |
+Global menu (left bar): [Konto](global/account.md) ([Filer](global/account-files.md)) ·
+[Dashbord](global/dashboard.md) · [Emner](global/courses.md) · [Grupper](global/groups.md) ·
+[Kalender](global/calendar.md) · [Innboks](global/inbox.md) · [Historikk](global/history.md) ·
+[Søk](global/search.md) · [Commons](global/commons.md) · [Hjelp](global/help.md)
 
-Course menu (inside a course):
+Course menu, Canvas pages (`canvas_course` shows which ones a course has):
 
-| Menu                  | File |
-| --------------------- | ---- |
-| Hjem                  | [course/home.md](course/home.md) |
-| Kunngjøringer         | [course/announcements.md](course/announcements.md) |
-| Moduler               | [course/modules.md](course/modules.md): lecture material, pages, files |
-| Oppgaver              | [course/assignments.md](course/assignments.md) |
-| Personer              | [course/people.md](course/people.md) |
-| Diskusjoner           | [course/discussions.md](course/discussions.md) |
-| Vurderinger           | [course/grades.md](course/grades.md) |
-| Notatbok              | [course/notebook.md](course/notebook.md) |
-| Library subject guide | [course/external/library-subject-guide.md](course/external/library-subject-guide.md) |
-| Timeplan              | [course/external/timetable.md](course/external/timetable.md) |
-| Panopto Video         | [course/external/panopto.md](course/external/panopto.md) |
-| IgniteAI Søk          | [course/external/ignite-ai-search.md](course/external/ignite-ai-search.md) |
-| Google Drive          | [course/external/google-drive.md](course/external/google-drive.md) |
-| Pensumliste           | [course/external/reading-list.md](course/external/reading-list.md) |
-| Zoom                  | [course/external/zoom.md](course/external/zoom.md) |
+| Menu | File | Menu | File |
+| --- | --- | --- | --- |
+| Hjem | [course/home.md](course/home.md) | Diskusjoner | [course/discussions.md](course/discussions.md) |
+| Kunngjøringer | [course/announcements.md](course/announcements.md) | Quizer | [course/quizzes.md](course/quizzes.md) |
+| Moduler | [course/modules.md](course/modules.md) | Filer | [course/files.md](course/files.md) |
+| Oppgaver | [course/assignments.md](course/assignments.md) | Sider | [course/pages.md](course/pages.md) |
+| Vurderinger | [course/grades.md](course/grades.md) | Emneoversikt | [course/syllabus.md](course/syllabus.md) |
+| Personer | [course/people.md](course/people.md) | Samarbeid | [course/collaborations.md](course/collaborations.md) |
+| IgniteAI Søk | [course/search.md](course/search.md) | Læringsmål | [course/outcomes.md](course/outcomes.md) |
+| Notatbok | [course/notebook.md](course/notebook.md) | Vurderingsveiledninger | [course/rubrics.md](course/rubrics.md) |
+| Innstillinger | [course/settings.md](course/settings.md) | Elementbanker | [course/item-banks.md](course/item-banks.md) |
 
-Every page file is a draft. When an endpoint behaves differently from what its file says, tell the
-user so the file can be corrected.
+Course menu, external tools (content outside Canvas; only links):
+[Course Evaluations](course/external/course-evaluations.md) ·
+[Pensumliste](course/external/reading-list.md) · [Zoom](course/external/zoom.md) ·
+[Panopto Video](course/external/panopto.md) · [Søk](course/external/smartsearch.md) ·
+[Library subject guide](course/external/library-subject-guide.md) ·
+[Google Drive](course/external/google-drive.md) · [Timeplan](course/external/timetable.md) ·
+[Chat](course/external/chat.md) · [Office 365](course/external/office-365.md) ·
+[Ally](course/external/ally.md) · [FeedbackFruits](course/external/feedbackfruits.md) ·
+[Smartdesigner](course/external/smartdesigner.md) ·
+[Pearson / McGraw-Hill](course/external/publisher-tools.md) ·
+[Attendance](course/external/attendance.md) · [SCORM](course/external/scorm.md)
+
+When a page behaves differently from its file, tell the user so the file can be corrected.

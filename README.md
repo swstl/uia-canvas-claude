@@ -21,9 +21,14 @@ Update with `/plugin marketplace update canvas-mcp`, `/plugin update canvas@canv
 
 ## Use
 
-Ask Claude about Canvas: "what's due this week?", "summarise the latest announcements in IKT999",
-"read this discussion: <link>". The `canvas` skill tells Claude which endpoint holds which Canvas page.
-The `canvas_get` tool fetches the data.
+Ask Claude about Canvas: "what's due this week?", "what feedback did I get on assignment 3 in IKT999?",
+"summarise the latest announcements in IKT999", "download the lecture slides about transformers",
+"read this discussion: <link>".
+
+Tools: `canvas_courses`, `canvas_course` (overview of one course), `canvas_upcoming`, `canvas_announcements`,
+`canvas_modules`, `canvas_assignments`, `canvas_submission` (your delivery, comments, rubric),
+`canvas_grades`, `canvas_search`, `canvas_download`, `canvas_inbox`, `canvas_get` (any endpoint) and
+`canvas_login`. The `canvas` skill tells Claude which Canvas page holds what and which tool reads it.
 
 The first time, and whenever the session expires, a browser window opens. The script clicks through
 Feide for you. You type your Microsoft login and approve MFA. Pick **Yes** on "Stay signed in?":
@@ -58,6 +63,7 @@ uv run canvas_mcp.py login                       # log in, save cookies
 uv run canvas_mcp.py get courses                 # API path; /api/v1 is optional
 uv run canvas_mcp.py get courses/<course_id>/assignments --all
 uv run canvas_mcp.py get https://uia.instructure.com/courses/<course_id>/discussion_topics/<topic_id>/view
+uv run canvas_mcp.py tool canvas_upcoming '{"days": 7}'   # any MCP tool
 uv run canvas_mcp.py check                       # offline self-check
 ```
 

@@ -1,18 +1,35 @@
 # Modules (Moduler)
 
-Canvas page: `/courses/:course_id/modules`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/courses/<id>/modules` · Read with: `canvas_modules`
+In 37 of 41 courses (up to 18 modules, 236 in total). Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
 ## What is here
-The course structure week by week or topic by topic: lecture slides, pages, assignments, links, videos.
+The course content, week by week or by topic: lecture slides, notes, exercise sets and solutions,
+recordings, readings, links, and links to assignments and quizzes. Most UiA courses hide the Files
+page, so **modules are the main way to reach course files.**
 
-## How to fetch it
-- `courses/:course_id/modules?include[]=items&per_page=100`: modules with their items. Canvas leaves items out of big modules; then use `courses/:course_id/modules/:module_id/items`.
-- Each item has type, title, html_url and, for most types, url (an API URL you can pass straight to canvas_get):
-  - `Page`: url gives the page body (HTML).
-  - `File`: url gives file metadata (display_name, size, url = download link). This tool does not download files.
-  - `Assignment`, `Discussion`, `Quiz`: url gives that object.
-  - `ExternalUrl`: external_url is the link. `ExternalTool`: an LTI tool such as Panopto, see course/external/. `SubHeader`: just a heading.
+Item types across all courses: File 906, ExternalUrl 249, Page 241, Assignment 70, SubHeader 65,
+Quiz 19, Discussion 3, ExternalTool 3.
+
+## How to read it
+`canvas_modules(course, module=None)` returns each module with its items and what to call next:
+
+| Item type | What it is | Next step |
+| --- | --- | --- |
+| File | slides, PDFs, notebooks, zip files | `canvas_download(file_id)`, then Read the file |
+| Page | a wiki page (text, often with links/embedded files) | `canvas_get(get, text=true)` |
+| ExternalUrl | a link, very often a Panopto recording (`uia.cloud.panopto.eu`), sometimes YouTube or a paper | give the link to the user |
+| ExternalTool | an LTI launch, e.g. a Panopto recording | link only |
+| Assignment | an assignment | `canvas_submission(course, id)` |
+| Quiz | a classic quiz | `canvas_get(get, text=true)`; results: see quizzes.md |
+| Discussion | a discussion topic | `canvas_get(get)` and `<get>/view` |
+| SubHeader | a heading inside a module | none |
 
 ## Notes
-<!-- Fill in after testing. -->
+- File ids from modules work with `files/<id>` even when the Files tab is hidden. Files that are not
+  linked from a module, page or announcement cannot be listed by students (see files.md).
+- Pages linked from modules can be read even when the Pages tab is hidden.
+- Typical module names: "Course Information", "Lectures", "Exercises", "Week 1"...; filter with
+  `module="lecture"`.
+- A course with no modules returns a note; look at Home (syllabus) instead.
+- `unlock_at` on a module means its content opens later.

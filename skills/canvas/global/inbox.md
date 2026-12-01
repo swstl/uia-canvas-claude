@@ -1,15 +1,17 @@
 # Inbox (Innboks)
 
-Canvas page: `/conversations`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/conversations` · Read with: `canvas_inbox`
+Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
 ## What is here
-Canvas messages between you, teachers and other students.
+Canvas messages: from teachers to a class or a student, group messages, system messages such as
+course evaluation reminders, and replies to submission comments.
 
-## How to fetch it
-- `conversations?scope=inbox`: conversation list (subject, last_message, participants). Other scopes: unread, starred, sent, archived.
-- `conversations/:id?auto_mark_as_read=false`: every message in one conversation. Without `auto_mark_as_read=false`, reading marks it as read for the user.
-- `conversations/unread_count`
+## How to read it
+- `canvas_inbox()` — conversations newest first (subject, course, unread, participants, last message).
+  `scope`: inbox, unread, starred, sent, archived.
+- `canvas_inbox(conversation=<id>)` — every message, with attachments (file_id → `canvas_download`).
+- Unread count: `canvas_get conversations/unread_count`.
 
 ## Notes
-<!-- Fill in after testing. -->
+- `canvas_inbox` reads with `auto_mark_as_read=false`, so it never marks messages as read.

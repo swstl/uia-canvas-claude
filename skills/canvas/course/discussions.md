@@ -1,16 +1,18 @@
 # Discussions (Diskusjoner)
 
-Canvas page: `/courses/:course_id/discussion_topics`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/courses/<id>/discussion_topics` · Read with: `canvas_get`, `canvas_search`
+Tab in 8 of 41 courses (0 to 4 topics). Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
 ## What is here
-Discussion threads: questions to the teacher, weekly discussion tasks, Q&A forums.
+Discussion threads: Q&A forums, general discussion, weekly discussion tasks (sometimes graded).
 
-## How to fetch it
-- `courses/:course_id/discussion_topics?per_page=100`: topics (title, message as HTML, posted_at, discussion_subentry_count). Announcements are left out here.
-- `courses/:course_id/discussion_topics/:topic_id`: one topic, including its opening message.
-- `courses/:course_id/discussion_topics/:topic_id/view`: every reply as a tree (view[].message, user_id, replies[]) plus participants (id to name). It does not include the opening message; fetch the topic for that.
-- A topic set to "post before seeing replies" refuses `/view` until the user has posted.
+## How to read it
+- List: `canvas_get courses/<id>/discussion_topics fields=["id","title","posted_at","discussion_subentry_count"]`
+- Opening post: `canvas_get courses/<id>/discussion_topics/<topic_id> text=true`
+- Whole thread with replies: `canvas_get courses/<id>/discussion_topics/<topic_id>/view text=true`
+  (`view[]` with message, user_id, replies[]; `participants` maps user_id to name).
 
 ## Notes
-<!-- Fill in after testing. -->
+- The endpoint answers even when the tab is hidden (mostly empty lists), 403 in 2 courses.
+- Topics set to "post before seeing replies" refuse `/view` until the user has posted.
+- Announcements are discussion topics too, but this list leaves them out.

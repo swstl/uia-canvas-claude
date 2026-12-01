@@ -1,15 +1,18 @@
 # Groups (Grupper)
 
-Canvas page: `/groups`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/groups` · Read with: `canvas_get`
+Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
 ## What is here
-Student groups (project groups, lab groups). A group has its own announcements, discussions, files and members.
+Every group the user is in: project groups, lab groups, assignment groups, seminar groups (39, all
+belonging to courses). A group is a small course space with its own menu: Home, Announcements,
+Pages, People, Discussions, Files, Collaborations.
 
-## How to fetch it
-- `users/self/groups`: your groups (id, name, course_id).
-- `groups/:group_id/users`: members.
-- `groups/:group_id/discussion_topics`, `groups/:group_id/files`: group content. Same shape as the course versions.
+## How to read it
+- `canvas_get users/self/groups fields=["id","name","course_id","members_count"]`
+- Inside a group: `groups/<id>/tabs`, `groups/<id>/users`, `groups/<id>/discussion_topics`,
+  `groups/<id>/files`, `groups/<id>/pages`, announcements via `groups/<id>/discussion_topics?only_announcements=true`.
 
 ## Notes
-<!-- Fill in after testing. -->
+- Group names are set by teachers or students and say little ("5th Assignment Group 11"); use
+  `course_id` to see which course a group belongs to.

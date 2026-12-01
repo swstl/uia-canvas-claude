@@ -1,20 +1,25 @@
 # Courses (Emner)
 
-Canvas page: `/courses`
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Canvas page: `/courses` · Read with: `canvas_courses`, `canvas_course`
+Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
 ## What is here
-Every course you are enrolled in. Start here to get a course id, which every page under `course/` needs.
+Every course the user has, current and past, plus a few non-course spaces.
 
-## How to fetch it
-- `courses?enrollment_state=active&include[]=term&per_page=100`: current courses. name looks like "IKT999-1 26H Example course", course_code like "IKT999-1 26H", term.name like "2026 HØST".
-- `courses?include[]=term&per_page=100` with all_pages: past courses too.
-- `courses/:course_id`: one course. `default_view` says what its Home page shows.
-- `courses/:course_id/tabs`: the course's own left menu, in order. Each tab has label, type (`internal` or `external` = LTI tool), html_url and hidden. Use it to see which pages a course has before opening a file under `course/`.
+## How to read it
+- `canvas_courses()` — this semester; `term="all"` for everything; `term="2026 VÅR"` for one term.
+- `canvas_course(course)` — one course's overview: menu (which pages it has and which tool reads
+  each), Home content, total grade, latest announcements, open assignments. Start here.
+- Every tool that takes `course` accepts the id, a Canvas URL, or part of the code or name
+  ("IKT999", "databases"); the newest matching course wins.
 
 ## Notes
-- Tested 2026-12-02. `enrollment_state=active` returns every course since 2023 (35 in the survey),
-  because UiA keeps old enrollments active. For this term, filter on `term.name` (e.g. "2026 HØST").
-- A full course object is about 1.5k characters; the whole list overflows the tool result. Call it
-  with `fields: ["id", "course_code", "name", "term"]`.
-- Non-course entries also show up (programme and department spaces, term "Standardsemester").
+- Term names look like "2026 HØST" / "2026 VÅR"; course codes end in the term ("IKT999-G 26H").
+  "Current" = the newest term that has started (Jan-Jun VÅR, Jul-Dec HØST). Terms have no dates in
+  the API, so this is worked out from the name.
+- `courses?enrollment_state=active` returns 35 courses back to 2023 (UiA keeps enrollments active);
+  without the filter there are 41 (some finished courses only show then). `canvas_courses` uses all.
+- Non-course entries: programme spaces, department spaces and programme-start courses
+  (term "Standardsemester"), mentor/HMS courses.
+- Course menus differ a lot: see each tab's file under course/. `canvas_get courses/<id>/tabs` gives
+  the raw menu.

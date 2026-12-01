@@ -1,10 +1,7 @@
 # Commons
 
-Canvas page: global menu "Commons"
-Status: draft. Endpoints come from the Canvas API docs and are not yet tested against UiA.
+Global menu item, external tool (Canvas Commons, id 4)
+Survey: 41 UiA courses (2023-2026) seen from one student account, checked 2026-12-02.
 
-## What is here
-Canvas Commons, a shared library of course material that teachers import from. It is an external tool, so the Canvas REST API returns nothing from it. Rarely useful for students.
-
-## Notes
-<!-- Fill in after testing. -->
+Canvas Commons, a shared library of course material that teachers import from. Nothing for students
+in the API.
