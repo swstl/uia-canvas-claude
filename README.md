@@ -1,4 +1,4 @@
-# canvas-mcp
+# canvas-claude-skill
 
 Claude Code plugin for Canvas LMS (built for UiA, `uia.instructure.com`). It needs no API token: it logs
 in through a real browser window (Feide, then Microsoft) and uses the session cookies with the Canvas
@@ -12,11 +12,11 @@ have none of these, run `uv run --with playwright playwright install chromium` o
 In Claude Code:
 
 ```
-/plugin install canvas --marketplace swstl/canvas-mcp
+/plugin install canvas --marketplace swstl/canvas-claude-skill
 ```
 
-or in two steps: `/plugin marketplace add swstl/canvas-mcp`, then `/plugin install canvas@canvas-mcp`.
-Update with `/plugin marketplace update canvas-mcp`, `/plugin update canvas@canvas-mcp`, then
+or in two steps: `/plugin marketplace add swstl/canvas-claude-skill`, then `/plugin install canvas@canvas-claude-skill`.
+Update with `/plugin marketplace update canvas-claude-skill`, `/plugin update canvas@canvas-claude-skill`, then
 `/reload-plugins`.
 
 ## Use

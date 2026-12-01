@@ -1,11 +1,11 @@
 {
   "name": "canvas",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read your Canvas LMS (UiA) from Claude: log in through the browser, no API token needed.",
   "author": {
     "name": "swstl"
   },
-  "repository": "https://github.com/swstl/canvas-mcp",
+  "repository": "https://github.com/swstl/canvas-claude-skill",
   "license": "MIT",
   "keywords": [
     "canvas",
