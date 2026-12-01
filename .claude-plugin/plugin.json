@@ -1,0 +1,24 @@
+{
+  "name": "canvas",
+  "version": "0.1.0",
+  "description": "Read your Canvas LMS (UiA) from Claude: log in through the browser, no API token needed.",
+  "author": {
+    "name": "swstl"
+  },
+  "repository": "https://github.com/swstl/canvas-mcp",
+  "license": "MIT",
+  "keywords": [
+    "canvas",
+    "lms",
+    "uia",
+    "instructure",
+    "mcp"
+  ],
+  "network": {
+    "hosts": [
+      "uia.instructure.com",
+      "idp.feide.no",
+      "login.microsoftonline.com"
+    ]
+  }
+}

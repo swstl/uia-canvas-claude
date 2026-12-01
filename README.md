@@ -1,0 +1,76 @@
+# canvas-mcp
+
+Claude Code plugin for Canvas LMS (built for UiA, `uia.instructure.com`). It needs no API token: it logs
+in through a real browser window (Feide, then Microsoft) and uses the session cookies with the Canvas
+REST API. It was made for schools where students can't create their own access tokens.
+
+## Install
+
+Needs [uv](https://docs.astral.sh/uv/) and a Chromium-based browser (Brave, Chrome or Chromium). If you
+have none of these, run `uv run --with playwright playwright install chromium` once.
+
+In Claude Code:
+
+```
+/plugin install canvas --marketplace swstl/canvas-mcp
+```
+
+or in two steps: `/plugin marketplace add swstl/canvas-mcp`, then `/plugin install canvas@canvas-mcp`.
+Update with `/plugin marketplace update canvas-mcp`, then `/reload-plugins`.
+
+## Use
+
+Ask Claude about Canvas: "what's due this week?", "summarise the latest announcements in IKT999",
+"read this discussion: <link>". The `canvas` skill tells Claude which endpoint holds which Canvas page.
+The `canvas_get` tool fetches the data.
+
+The first time, and whenever the session expires, a browser window opens. The script clicks through
+Feide for you. You type your Microsoft login and approve MFA. Pick **Yes** on "Stay signed in?":
+Microsoft then remembers the browser profile, and later re-logins happen in the background without a
+window.
+
+The first start downloads the Python dependencies (about 50 MB). If Claude Code reports that the
+`canvas` server failed to start, run `uv run canvas_mcp.py check` once and restart Claude Code.
+
+## Plugin layout
+
+```
+.claude-plugin/plugin.json        plugin manifest
+.claude-plugin/marketplace.json   this repo is its own marketplace
+.mcp.json                         starts canvas_mcp.py as the `canvas` MCP server
+canvas_mcp.py                     login, API client, MCP server, CLI (one uv script)
+skills/canvas/SKILL.md            entry point: how to call the tool, menu → file map
+skills/canvas/global/*.md         one file per global menu page (Dashbord, Emner, Kalender, ...)
+skills/canvas/course/*.md         one file per course menu page (Moduler, Oppgaver, ...)
+skills/canvas/course/external/    course menu pages that are external (LTI) tools
+```
+
+Each page file says what that Canvas page holds and which API endpoints return it. They are drafts
+until tested against UiA. Fill in the `## Notes` section of a file as you learn how its page behaves.
+
+## Command line
+
+The same script works without Claude:
+
+```bash
+uv run canvas_mcp.py login                       # log in, save cookies
+uv run canvas_mcp.py get courses                 # API path; /api/v1 is optional
+uv run canvas_mcp.py get courses/<course_id>/assignments --all
+uv run canvas_mcp.py get https://uia.instructure.com/courses/<course_id>/discussion_topics/<topic_id>/view
+uv run canvas_mcp.py check                       # offline self-check
+```
+
+## Settings
+
+| Variable           | Default                       |
+| ------------------ | ----------------------------- |
+| `CANVAS_URL`       | `https://uia.instructure.com` |
+| `CANVAS_FEIDE_ORG` | `uia.no`                      |
+| `CANVAS_BROWSER`   | first of brave, google-chrome-stable, google-chrome, chromium |
+
+## Security
+
+`~/.local/share/canvas-mcp/` holds the session cookies (`cookies.json`, mode 600) and the browser
+profile. Both give full access to your Canvas account, like a password. Never commit or share them.
+Requests only go to `CANVAS_URL`. The client refuses other hosts and does not follow redirects, so the
+cookie can't leak elsewhere. The tool is read-only (GET).

@@ -1,0 +1,14 @@
+{
+  "name": "canvas-mcp",
+  "description": "Canvas LMS plugin for Claude Code (UiA).",
+  "owner": {
+    "name": "swstl"
+  },
+  "plugins": [
+    {
+      "name": "canvas",
+      "source": "./",
+      "description": "Read your Canvas LMS (UiA) from Claude: log in through the browser, no API token needed."
+    }
+  ]
+}
