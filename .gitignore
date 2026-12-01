@@ -1,1 +1,7 @@
 __pycache__/
+
+# never commit login state (lives in ~/.local/share/canvas-mcp, but just in case)
+cookies.json
+browser-profile/
+.env*
+.claude/settings.local.json

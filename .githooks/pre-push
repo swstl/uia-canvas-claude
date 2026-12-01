@@ -1,0 +1,12 @@
+#!/bin/sh
+# Block pushes whose commits add credentials (also catches commits made with --no-verify).
+zero=0000000000000000000000000000000000000000
+check="$(git rev-parse --show-toplevel)/.githooks/check_secrets.py"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue                      # branch deletion
+  if [ "$remote_sha" = "$zero" ]; then
+    python3 "$check" "$local_sha" --not --remotes || exit 1   # new branch: commits not on any remote
+  else
+    python3 "$check" "$remote_sha..$local_sha" || exit 1
+  fi
+done

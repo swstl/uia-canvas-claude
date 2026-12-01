@@ -2,6 +2,10 @@
 
 Claude Code plugin + marketplace. `canvas_mcp.py` (PEP 723 uv script): browser login → session cookies → Canvas REST API, as CLI and stdio MCP server. `skills/canvas/`: one .md per Canvas page.
 
+## Rules
+- Commit and push after every change (`.claude/hooks/push-on-stop.sh` Stop hook enforces it in sessions started in this repo; do it by hand from other sessions).
+- `.githooks/` scans commits and pushes for credentials. Enable per clone: `git config core.hooksPath .githooks`. Never `--no-verify`.
+
 ## Project memory
 - .claude/notes/login-flow.md: UiA login chain (Feide → Microsoft), selectors, what headless can and cannot do
 - .claude/notes/mcp-sdk.md: MCP Python SDK v2 API facts used here
