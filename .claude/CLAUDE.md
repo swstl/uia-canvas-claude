@@ -4,7 +4,7 @@ Claude Code plugin + marketplace. `plugins/canvas/canvas_mcp.py` (PEP 723 uv scr
 
 ## Rules
 - `.githooks/` scans commits and pushes for credentials. Enable per clone: `git config core.hooksPath .githooks`. Never `--no-verify`.
-- The repo is public: no personal data, course/user ids, cookies or absolute paths in tracked files.
+- The repo is public: no personal data, real course/user ids, cookies or absolute paths in tracked files. Use the made-up code "IKT999" in examples.
 - `.claude/hooks/push-on-stop.sh` is an optional Stop hook (commit and push before Claude stops). Enable it per machine in `.claude/settings.local.json`; it is not on by default.
 
 ## Project memory
