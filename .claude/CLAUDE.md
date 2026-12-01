@@ -3,8 +3,9 @@
 Claude Code plugin + marketplace. `plugins/canvas/canvas_mcp.py` (PEP 723 uv script): browser login → session cookies → Canvas REST API, as CLI and stdio MCP server. `plugins/canvas/skills/canvas/`: one .md per Canvas page. Only `plugins/canvas/` is installed.
 
 ## Rules
-- Commit and push after every change (`.claude/hooks/push-on-stop.sh` Stop hook enforces it in sessions started in this repo; do it by hand from other sessions).
 - `.githooks/` scans commits and pushes for credentials. Enable per clone: `git config core.hooksPath .githooks`. Never `--no-verify`.
+- The repo is public: no personal data, course/user ids, cookies or absolute paths in tracked files.
+- `.claude/hooks/push-on-stop.sh` is an optional Stop hook (commit and push before Claude stops). Enable it per machine in `.claude/settings.local.json`; it is not on by default.
 
 ## Project memory
 - .claude/notes/login-flow.md: UiA login chain (Feide → Microsoft), selectors, what headless can and cannot do

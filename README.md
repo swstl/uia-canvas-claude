@@ -1,15 +1,18 @@
 # uia-canvas-claude
 
-Claude Code plugin for Canvas LMS (built for UiA, `uia.instructure.com`). It needs no API token: it logs
-in through a real browser window (Feide, then Microsoft) and uses the session cookies with the Canvas
-REST API. It was made for schools where students can't create their own access tokens.
+Canvas LMS for AI agents, built for UiA (`uia.instructure.com`): an MCP server with 13 Canvas tools and a
+skill that maps every Canvas page. It works as a Claude Code plugin and with any MCP client (Codex,
+Cursor, Gemini CLI, Claude Desktop, VS Code, ...). It needs no API token: it logs in through a real
+browser window (Feide, then Microsoft) and uses the session cookies with the Canvas REST API, because UiA
+students can't create their own access tokens.
 
 ## Install
 
-Needs [uv](https://docs.astral.sh/uv/) and a Chromium-based browser (Brave, Chrome or Chromium). If you
-have none of these, run `uv run --with playwright playwright install chromium` once.
+Needs [uv](https://docs.astral.sh/uv/) and Chrome, Edge, Brave or Chromium. With none of these, run
+`uvx playwright install chromium` once.
 
-In Claude Code:
+### Claude Code
+
 
 ```
 /plugin install canvas --marketplace swstl/uia-canvas-claude
@@ -22,9 +25,58 @@ marketplace's own checkout as well, add it from a shell with
 Update with `/plugin marketplace update uia-canvas-claude`, `/plugin update canvas@uia-canvas-claude`, then
 `/reload-plugins`.
 
+### Other AI tools
+
+The server is a Python package that any MCP client can start with `uvx` (uv's `npx`). Log in once first;
+this also downloads the dependencies, so the first start in your AI tool is quick:
+
+```bash
+uvx --from "git+https://github.com/swstl/uia-canvas-claude#subdirectory=plugins/canvas" uia-canvas-mcp login
+```
+
+**Codex**
+
+```bash
+codex mcp add canvas -- uvx --from "git+https://github.com/swstl/uia-canvas-claude#subdirectory=plugins/canvas" uia-canvas-mcp serve
+```
+
+Then raise the timeouts under the `[mcp_servers.canvas]` table that command adds to `~/.codex/config.toml`.
+Codex stops a tool after 60 seconds by default, and a call may wait for you to log in:
+
+```toml
+startup_timeout_sec = 60
+tool_timeout_sec = 600
+```
+
+**Claude Desktop, Cursor (`~/.cursor/mcp.json`), Gemini CLI (`~/.gemini/settings.json`), Windsurf and
+most others**
+
+```json
+{
+  "mcpServers": {
+    "canvas": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/swstl/uia-canvas-claude#subdirectory=plugins/canvas", "uia-canvas-mcp", "serve"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`): the same, under `"servers"` with `"type": "stdio"` added.
+
+**The skill** (the page map that tells the agent where things are in Canvas), for agents that support
+Agent Skills (Codex, Cursor, Claude Code, ...):
+
+```bash
+npx skills add swstl/uia-canvas-claude
+```
+
+or copy `plugins/canvas/skills/canvas/` into your agent's skills folder (Codex: `~/.codex/skills/canvas`).
+The tools work without the skill too; their descriptions cover the basics.
+
 ## Use
 
-Ask Claude about Canvas: "what's due this week?", "what feedback did I get on assignment 3 in IKT999?",
+Ask your agent about Canvas: "what's due this week?", "what feedback did I get on assignment 3 in IKT999?",
 "summarise the latest announcements in IKT999", "download the lecture slides about transformers",
 "read this discussion: <link>".
 
@@ -44,17 +96,19 @@ The first start downloads the Python dependencies (about 50 MB). If Claude Code 
 ## Plugin layout
 
 ```
-.claude-plugin/marketplace.json   this repo is its own marketplace; it lists plugins/canvas
+.claude-plugin/marketplace.json   this repo is its own Claude Code marketplace; it lists plugins/canvas
+skills.sh.json                    tells `npx skills` where the skill is
 plugins/canvas/                   the plugin: the only folder an install copies
-  .claude-plugin/plugin.json      plugin manifest
-  .mcp.json                       starts canvas_mcp.py as the `canvas` MCP server
+  .claude-plugin/plugin.json      Claude Code plugin manifest
+  .mcp.json                       starts canvas_mcp.py as the `canvas` MCP server (Claude Code)
+  pyproject.toml                  the `uia-canvas-mcp` Python package (uvx, any MCP client)
   canvas_mcp.py                   login, API client, the 13 MCP tools, CLI (one uv script)
   skills/canvas/SKILL.md          entry point: tool table, "where to look" guide, page map
   skills/canvas/global/*.md       one file per global menu page (Konto, Dashbord, Emner, Kalender, ...)
   skills/canvas/course/*.md       one file per Canvas course page (Hjem, Moduler, Oppgaver, ...)
   skills/canvas/course/external/  course menu tabs that are external (LTI) tools (Panopto, Timeplan, ...)
 .githooks/                        credential scan on commit and push (not installed)
-.claude/                          project notes and push-on-stop hook for working on this repo (not installed)
+.claude/                          project notes and an optional push-on-stop hook (not installed)
 ```
 
 Each page file says what that Canvas page holds, which tool reads it, and what is special about it at
@@ -104,5 +158,7 @@ python3 .githooks/check_secrets.py    # scan every tracked file by hand
 
 The hooks block commits and pushes that contain session cookies, cookie files, tokens or keys. Mark a
 false positive with `secret-scan: allow` on that line; never use `--no-verify`. Bump `version` in
-`plugins/canvas/.claude-plugin/plugin.json` when installed copies should update. Check the manifests with
+`plugins/canvas/.claude-plugin/plugin.json` and `plugins/canvas/pyproject.toml` when installed copies
+should update. Dependencies are listed twice (pyproject and the script header); `canvas_mcp.py check`
+fails when they differ. Check the manifests with
 `claude plugin validate plugins/canvas` and `claude plugin validate .claude-plugin/marketplace.json`.

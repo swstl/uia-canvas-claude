@@ -6,8 +6,8 @@ allowed-tools: mcp__plugin_canvas_canvas__canvas_courses mcp__plugin_canvas_canv
 
 # Canvas
 
-Read the user's Canvas (UiA) through the `canvas` MCP tools (full names
-`mcp__plugin_canvas_canvas__<tool>`). They read as the user and cannot post, submit or change anything,
+Read the user's Canvas (UiA) through the `canvas` MCP server's tools (in Claude Code their full names are
+`mcp__plugin_canvas_canvas__<tool>`; other agents list them under the server name `canvas`). They read as the user and cannot post, submit or change anything,
 except `canvas_download`, which saves a file to disk.
 
 ## Tools

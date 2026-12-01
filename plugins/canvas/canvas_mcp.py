@@ -54,13 +54,29 @@ def log(msg):
 
 
 def browser_path():
-    """A Chromium-based browser already on the machine, else Playwright's own Chromium."""
+    """CANVAS_BROWSER, or a Chromium-based browser on PATH (the usual case on Linux)."""
     if path := os.environ.get("CANVAS_BROWSER"):
         return path
-    for name in ("brave", "google-chrome-stable", "google-chrome", "chromium"):
+    for name in ("brave", "brave-browser", "google-chrome-stable", "google-chrome", "chromium", "chromium-browser"):
         if path := shutil.which(name):
             return path
-    return None  # needs: uv run --with playwright playwright install chromium
+    return None
+
+
+def _launch(p, headless):
+    """Persistent browser context: browser_path(), else installed Chrome or Edge in their standard
+    locations (macOS, Windows, Linux), else Playwright's own Chromium (`playwright install chromium`)."""
+    from playwright.sync_api import Error as PlaywrightError
+
+    opts = {"user_data_dir": PROFILE, "headless": headless}
+    if path := browser_path():
+        return p.chromium.launch_persistent_context(executable_path=path, **opts)
+    for channel in ("chrome", "msedge"):
+        try:
+            return p.chromium.launch_persistent_context(channel=channel, **opts)
+        except PlaywrightError:
+            pass
+    return p.chromium.launch_persistent_context(**opts)
 
 
 def _feide_step(page):
@@ -95,11 +111,9 @@ def login(interactive=True, timeout_s=300):
     DATA.chmod(0o700)
     with _login_lock, sync_playwright() as p:
         try:
-            ctx = p.chromium.launch_persistent_context(
-                PROFILE, headless=not interactive, executable_path=browser_path()
-            )
+            ctx = _launch(p, headless=not interactive)
         except PlaywrightError as e:
-            log(f"Could not start the browser: {e}")
+            log(f"Could not start a browser. Install Chrome, or run `uvx playwright install chromium`. ({e})")
             return False
         try:
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -790,7 +804,7 @@ def serve():
             except NotLoggedIn:
                 raise ToolError(
                     "Canvas login failed: the browser window was closed, timed out after 5 minutes, or could "
-                    f"not open (no display). Ask the user to try again, or to run: uv run {Path(__file__).resolve()} login")
+                    "not open (no display or no browser). Ask the user to try again, or call canvas_login.")
             except CanvasError as e:
                 raise ToolError(str(e))
         return run
@@ -829,6 +843,13 @@ def check():
     fake = [{"term": {"name": n}} for n in ("2025 HØST", "2026 VÅR", "2099 VÅR", "Standardsemester")]
     assert current_term(fake) in ((2026, 0), (2025, 2))
     assert clip("abcdef", 3) == "abc… [3 more characters]" and clean({"a": None, "b": 0, "c": []}) == {"b": 0}
+    pyproject = Path(__file__).with_name("pyproject.toml")
+    if pyproject.exists():  # the uvx package and `uv run canvas_mcp.py` must install the same dependencies
+        import tomllib
+
+        inline = re.search(r"# dependencies = (\[.*\])", Path(__file__).read_text())[1]
+        assert json.loads(inline) == tomllib.loads(pyproject.read_text())["project"]["dependencies"], \
+            "dependencies differ between pyproject.toml and the script header"
     print("ok")
 
 
@@ -850,7 +871,7 @@ def main():
         else:
             sys.exit(__doc__ + "\n  tools: " + ", ".join(tools))
     except NotLoggedIn:
-        sys.exit(f"Not logged in. Run: uv run {sys.argv[0]} login")
+        sys.exit(f"Not logged in. Run: {Path(sys.argv[0]).name} login")
     except CanvasError as e:
         sys.exit(str(e))
 

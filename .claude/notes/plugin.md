@@ -7,3 +7,4 @@
 - Bump `version` in plugins/canvas/.claude-plugin/plugin.json on each release, or installed users stay on the old one. (2026-12-01)
 - SKILL.md `allowed-tools` lists every tool by full name; add the new name there when adding a tool to TOOLS in canvas_mcp.py. (2026-12-02)
 - Re-survey Canvas with a scratch script that imports canvas_mcp and calls `_get` (no login window); the page files' numbers come from a 41-course survey on 2026-12-02. (2026-12-02)
+- Other agents: `plugins/canvas/pyproject.toml` packages the same script as `uia-canvas-mcp` (hatchling, single module) for `uvx --from git+...#subdirectory=plugins/canvas`; `skills.sh.json` points `npx skills` at the skill. Bump both version fields together. (2026-12-02)
