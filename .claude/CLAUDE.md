@@ -1,6 +1,6 @@
 # uia-canvas-claude
 
-Claude Code plugin + marketplace. `canvas_mcp.py` (PEP 723 uv script): browser login → session cookies → Canvas REST API, as CLI and stdio MCP server. `skills/canvas/`: one .md per Canvas page.
+Claude Code plugin + marketplace. `plugins/canvas/canvas_mcp.py` (PEP 723 uv script): browser login → session cookies → Canvas REST API, as CLI and stdio MCP server. `plugins/canvas/skills/canvas/`: one .md per Canvas page. Only `plugins/canvas/` is installed.
 
 ## Rules
 - Commit and push after every change (`.claude/hooks/push-on-stop.sh` Stop hook enforces it in sessions started in this repo; do it by hand from other sessions).

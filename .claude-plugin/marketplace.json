@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "canvas",
-      "source": "./",
+      "source": "./plugins/canvas",
       "description": "Read your Canvas LMS (UiA) from Claude: log in through the browser, no API token needed."
     }
   ]

@@ -1,6 +1,6 @@
 {
   "name": "canvas",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Read your Canvas LMS (UiA) from Claude: log in through the browser, no API token needed.",
   "author": {
     "name": "swstl"

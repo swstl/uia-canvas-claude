@@ -16,6 +16,9 @@ In Claude Code:
 ```
 
 or in two steps: `/plugin marketplace add swstl/uia-canvas-claude`, then `/plugin install canvas@uia-canvas-claude`.
+The install copies only `plugins/canvas/`. To keep the rest of the repo (notes, hooks) out of the
+marketplace's own checkout as well, add it from a shell with
+`claude plugin marketplace add swstl/uia-canvas-claude --sparse .claude-plugin plugins`.
 Update with `/plugin marketplace update uia-canvas-claude`, `/plugin update canvas@uia-canvas-claude`, then
 `/reload-plugins`.
 
@@ -36,21 +39,22 @@ Microsoft then remembers the browser profile, and later re-logins happen in the 
 window.
 
 The first start downloads the Python dependencies (about 50 MB). If Claude Code reports that the
-`canvas` server failed to start, run `uv run canvas_mcp.py check` once and restart Claude Code.
+`canvas` server failed to start, run `uv run plugins/canvas/canvas_mcp.py check` once and restart Claude Code.
 
 ## Plugin layout
 
 ```
-.claude-plugin/plugin.json        plugin manifest
-.claude-plugin/marketplace.json   this repo is its own marketplace
-.mcp.json                         starts canvas_mcp.py as the `canvas` MCP server
-canvas_mcp.py                     login, API client, the 13 MCP tools, CLI (one uv script)
-skills/canvas/SKILL.md            entry point: tool table, "where to look" guide, page map
-skills/canvas/global/*.md         one file per global menu page (Konto, Dashbord, Emner, Kalender, ...)
-skills/canvas/course/*.md         one file per Canvas course page (Hjem, Moduler, Oppgaver, ...)
-skills/canvas/course/external/    course menu tabs that are external (LTI) tools (Panopto, Timeplan, ...)
-.githooks/                        credential scan on commit and push
-.claude/                          project notes and the push-on-stop hook for working on this repo
+.claude-plugin/marketplace.json   this repo is its own marketplace; it lists plugins/canvas
+plugins/canvas/                   the plugin: the only folder an install copies
+  .claude-plugin/plugin.json      plugin manifest
+  .mcp.json                       starts canvas_mcp.py as the `canvas` MCP server
+  canvas_mcp.py                   login, API client, the 13 MCP tools, CLI (one uv script)
+  skills/canvas/SKILL.md          entry point: tool table, "where to look" guide, page map
+  skills/canvas/global/*.md       one file per global menu page (Konto, Dashbord, Emner, Kalender, ...)
+  skills/canvas/course/*.md       one file per Canvas course page (Hjem, Moduler, Oppgaver, ...)
+  skills/canvas/course/external/  course menu tabs that are external (LTI) tools (Panopto, Timeplan, ...)
+.githooks/                        credential scan on commit and push (not installed)
+.claude/                          project notes and push-on-stop hook for working on this repo (not installed)
 ```
 
 Each page file says what that Canvas page holds, which tool reads it, and what is special about it at
@@ -59,9 +63,10 @@ behaves differently, correct its file.
 
 ## Command line
 
-The same script works without Claude:
+The same script works without Claude (from the repo root):
 
 ```bash
+cd plugins/canvas
 uv run canvas_mcp.py login                       # log in, save cookies
 uv run canvas_mcp.py get courses                 # API path; /api/v1 is optional
 uv run canvas_mcp.py get courses/<course_id>/assignments --all
@@ -99,4 +104,5 @@ python3 .githooks/check_secrets.py    # scan every tracked file by hand
 
 The hooks block commits and pushes that contain session cookies, cookie files, tokens or keys. Mark a
 false positive with `secret-scan: allow` on that line; never use `--no-verify`. Bump `version` in
-`.claude-plugin/plugin.json` when installed copies should update.
+`plugins/canvas/.claude-plugin/plugin.json` when installed copies should update. Check the manifests with
+`claude plugin validate plugins/canvas` and `claude plugin validate .claude-plugin/marketplace.json`.
