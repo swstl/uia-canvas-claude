@@ -44,15 +44,18 @@ The first start downloads the Python dependencies (about 50 MB). If Claude Code 
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   this repo is its own marketplace
 .mcp.json                         starts canvas_mcp.py as the `canvas` MCP server
-canvas_mcp.py                     login, API client, MCP server, CLI (one uv script)
-skills/canvas/SKILL.md            entry point: how to call the tool, menu → file map
-skills/canvas/global/*.md         one file per global menu page (Dashbord, Emner, Kalender, ...)
-skills/canvas/course/*.md         one file per course menu page (Moduler, Oppgaver, ...)
-skills/canvas/course/external/    course menu pages that are external (LTI) tools
+canvas_mcp.py                     login, API client, the 13 MCP tools, CLI (one uv script)
+skills/canvas/SKILL.md            entry point: tool table, "where to look" guide, page map
+skills/canvas/global/*.md         one file per global menu page (Konto, Dashbord, Emner, Kalender, ...)
+skills/canvas/course/*.md         one file per Canvas course page (Hjem, Moduler, Oppgaver, ...)
+skills/canvas/course/external/    course menu tabs that are external (LTI) tools (Panopto, Timeplan, ...)
+.githooks/                        credential scan on commit and push
+.claude/                          project notes and the push-on-stop hook for working on this repo
 ```
 
-Each page file says what that Canvas page holds and which API endpoints return it. They are drafts
-until tested against UiA. Fill in the `## Notes` section of a file as you learn how its page behaves.
+Each page file says what that Canvas page holds, which tool reads it, and what is special about it at
+UiA. The numbers in them come from a survey of 41 UiA courses (2023-2026) on 2026-12-02. When a page
+behaves differently, correct its file.
 
 ## Command line
 
@@ -80,4 +83,20 @@ uv run canvas_mcp.py check                       # offline self-check
 `~/.local/share/canvas-mcp/` holds the session cookies (`cookies.json`, mode 600) and the browser
 profile. Both give full access to your Canvas account, like a password. Never commit or share them.
 Requests only go to `CANVAS_URL`. The client refuses other hosts and does not follow redirects, so the
-cookie can't leak elsewhere. The tool is read-only (GET).
+cookie can't leak elsewhere. File downloads follow Canvas's redirect to Instructure's file store
+without the cookie.
+
+The tools only read (GET): they cannot post, submit or change anything in Canvas. The one exception
+on your own machine is `canvas_download`, which saves files to `~/Downloads/canvas/` (or the folder
+you give it).
+
+## Working on this repo
+
+```bash
+git config core.hooksPath .githooks   # once per clone: turns on the credential scan
+python3 .githooks/check_secrets.py    # scan every tracked file by hand
+```
+
+The hooks block commits and pushes that contain session cookies, cookie files, tokens or keys. Mark a
+false positive with `secret-scan: allow` on that line; never use `--no-verify`. Bump `version` in
+`.claude-plugin/plugin.json` when installed copies should update.
