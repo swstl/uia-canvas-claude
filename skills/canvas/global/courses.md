@@ -13,4 +13,8 @@ Every course you are enrolled in. Start here to get a course id, which every pag
 - `courses/:course_id/tabs`: the course's own left menu, in order. Each tab has label, type (`internal` or `external` = LTI tool), html_url and hidden. Use it to see which pages a course has before opening a file under `course/`.
 
 ## Notes
-<!-- Fill in after testing. -->
+- Tested 2026-12-02. `enrollment_state=active` returns every course since 2023 (35 in the survey),
+  because UiA keeps old enrollments active. For this term, filter on `term.name` (e.g. "2026 HØST").
+- A full course object is about 1.5k characters; the whole list overflows the tool result. Call it
+  with `fields: ["id", "course_code", "name", "term"]`.
+- Non-course entries also show up (programme and department spaces, term "Standardsemester").

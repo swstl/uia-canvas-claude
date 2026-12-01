@@ -170,6 +170,17 @@ def _get(path, params, all_pages):
     return out  # ponytail: silently stops at MAX_PAGES; raise the cap if a real collection needs it
 
 
+def pick(data, fields):
+    """Keep only `fields` in each object (each item, for a list)."""
+    if not fields:
+        return data
+    if isinstance(data, list):
+        return [pick(item, fields) for item in data]
+    if isinstance(data, dict):
+        return {k: data[k] for k in fields if k in data}
+    return data
+
+
 def api_get(path, params=None, all_pages=False):
     """GET from Canvas. A missing or expired session first gets a headless re-login (works while
     Microsoft remembers the browser profile), then a browser window for the user to log in."""
@@ -195,7 +206,9 @@ def serve():
     )
 
     @server.tool()
-    def canvas_get(path: str, params: dict | None = None, all_pages: bool = False) -> str:
+    def canvas_get(
+        path: str, params: dict | None = None, all_pages: bool = False, fields: list[str] | None = None
+    ) -> str:
         """GET any Canvas REST API endpoint and return the JSON.
 
         On the first call, or when the session has expired, this opens a browser window where the
@@ -206,12 +219,14 @@ def serve():
         or a Canvas page URL copied from the browser, which is mapped onto the matching API path.
         params: query parameters, e.g. {"per_page": 100, "include[]": ["syllabus_body"]}.
         all_pages: follow the Link: next headers and join every page of a list.
+        fields: keep only these top-level keys of each returned object, e.g. ["id", "name", "term"].
+        Use it on lists: full Canvas objects are large and long lists overflow the tool result.
 
         Start with "courses?enrollment_state=active" for course ids, then "courses/<id>/tabs" for a
         course's menu. The canvas skill maps every Canvas page to its endpoints.
         """
         try:
-            return json.dumps(api_get(path, params, all_pages), ensure_ascii=False)
+            return json.dumps(pick(api_get(path, params, all_pages), fields), ensure_ascii=False)
         except NotLoggedIn:
             raise ToolError(
                 "Canvas login failed: the browser window was closed, timed out after 5 minutes, "
@@ -234,6 +249,9 @@ def check():
     assert api_url("courses/1/assignments") == api + "/courses/1/assignments"
     assert api_url(f"{BASE}/courses/123/discussion_topics/456") == api + "/courses/123/discussion_topics/456"
     assert api_url(f"{BASE}/api/v1/courses?page=2&per_page=10") == api + "/courses?page=2&per_page=10"
+    rows = [{"id": 1, "name": "A", "big": "x" * 999}, {"id": 2, "big": "y"}]
+    assert pick(rows, ["id", "name"]) == [{"id": 1, "name": "A"}, {"id": 2}]
+    assert pick(rows, None) is rows and pick({"id": 3, "x": 0}, ["id"]) == {"id": 3}
     for bad in ("https://evil.example/api/v1/courses", "https://uia.instructure.com.evil.example/x"):
         try:
             api_url(bad)

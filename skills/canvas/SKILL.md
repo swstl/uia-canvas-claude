@@ -17,6 +17,8 @@ returns JSON. It cannot post, submit or change anything.
   matching API path.
 - `params`: query parameters, e.g. `{"per_page": 100, "include[]": ["submission"]}`.
 - `all_pages`: true joins every page of a list. Use it with `per_page: 100` for full lists.
+- `fields`: keep only these keys of each object, e.g. `["id", "name", "due_at"]`. Use it on every
+  list call: full objects are large, and long lists overflow the tool result.
 - Text fields such as `message`, `description` and `body` are HTML. Summarise them; do not dump raw HTML.
 
 ## Login

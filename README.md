@@ -16,7 +16,8 @@ In Claude Code:
 ```
 
 or in two steps: `/plugin marketplace add swstl/canvas-mcp`, then `/plugin install canvas@canvas-mcp`.
-Update with `/plugin marketplace update canvas-mcp`, then `/reload-plugins`.
+Update with `/plugin marketplace update canvas-mcp`, `/plugin update canvas@canvas-mcp`, then
+`/reload-plugins`.
 
 ## Use
 
