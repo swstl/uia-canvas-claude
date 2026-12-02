@@ -8,7 +8,7 @@ license = "MIT"
 keywords = ["canvas", "lms", "uia", "instructure", "mcp"]
 
 [project.urls]
-Repository = "https://github.com/swstl/uia-canvas-claude"
+Repository = "https://github.com/swstl/uia-canvas-mcp"
 
 [project.scripts]
 uia-canvas-mcp = "canvas_mcp:main"

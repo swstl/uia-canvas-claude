@@ -1,4 +1,4 @@
-# uia-canvas-claude
+# uia-canvas-mcp
 
 Canvas LMS for AI agents, built for UiA (`uia.instructure.com`): an MCP server with 13 Canvas tools and a
 skill that maps every Canvas page. It works as a Claude Code plugin and with any MCP client (Codex,
@@ -15,13 +15,13 @@ Needs [uv](https://docs.astral.sh/uv/) and Chrome, Edge, Brave or Chromium. With
 
 
 ```
-/plugin install canvas --marketplace swstl/uia-canvas-claude
+/plugin install canvas --marketplace swstl/uia-canvas-mcp
 ```
 
-or in two steps: `/plugin marketplace add swstl/uia-canvas-claude`, then `/plugin install canvas@uia-canvas-claude`.
+or in two steps: `/plugin marketplace add swstl/uia-canvas-mcp`, then `/plugin install canvas@uia-canvas-claude`.
 The install copies only `plugins/canvas/`. To keep the rest of the repo (notes, hooks) out of the
 marketplace's own checkout as well, add it from a shell with
-`claude plugin marketplace add swstl/uia-canvas-claude --sparse .claude-plugin plugins`.
+`claude plugin marketplace add swstl/uia-canvas-mcp --sparse .claude-plugin plugins`.
 Update with `/plugin marketplace update uia-canvas-claude`, `/plugin update canvas@uia-canvas-claude`, then
 `/reload-plugins`.
 
@@ -31,13 +31,13 @@ The server is a Python package that any MCP client can start with `uvx` (uv's `n
 this also downloads the dependencies, so the first start in your AI tool is quick:
 
 ```bash
-uvx --from "git+https://github.com/swstl/uia-canvas-claude#subdirectory=plugins/canvas" uia-canvas-mcp login
+uvx --from "git+https://github.com/swstl/uia-canvas-mcp#subdirectory=plugins/canvas" uia-canvas-mcp login
 ```
 
 **Codex**
 
 ```bash
-codex mcp add canvas -- uvx --from "git+https://github.com/swstl/uia-canvas-claude#subdirectory=plugins/canvas" uia-canvas-mcp serve
+codex mcp add canvas -- uvx --from "git+https://github.com/swstl/uia-canvas-mcp#subdirectory=plugins/canvas" uia-canvas-mcp serve
 ```
 
 Then raise the timeouts under the `[mcp_servers.canvas]` table that command adds to `~/.codex/config.toml`.
@@ -56,7 +56,7 @@ most others**
   "mcpServers": {
     "canvas": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/swstl/uia-canvas-claude#subdirectory=plugins/canvas", "uia-canvas-mcp", "serve"]
+      "args": ["--from", "git+https://github.com/swstl/uia-canvas-mcp#subdirectory=plugins/canvas", "uia-canvas-mcp", "serve"]
     }
   }
 }
@@ -68,7 +68,7 @@ most others**
 Agent Skills (Codex, Cursor, Claude Code, ...):
 
 ```bash
-npx skills add swstl/uia-canvas-claude
+npx skills add swstl/uia-canvas-mcp
 ```
 
 or copy `plugins/canvas/skills/canvas/` into your agent's skills folder (Codex: `~/.codex/skills/canvas`).
