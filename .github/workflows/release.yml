@@ -1,0 +1,18 @@
+# Push a tag like v0.5.0 to build the Claude Desktop bundle and attach it to a GitHub release.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  mcpb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the bundle version
+        run: test "v$(jq -r .version plugins/canvas/manifest.json)" = "$GITHUB_REF_NAME"
+      - run: npx --yes @anthropic-ai/mcpb pack plugins/canvas uia-canvas.mcpb
+      - run: gh release create "$GITHUB_REF_NAME" uia-canvas.mcpb --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

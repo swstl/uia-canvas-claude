@@ -1,6 +1,6 @@
 [project]
 name = "uia-canvas-mcp"
-version = "0.4.0"
+version = "0.5.0"
 description = "MCP server for Canvas LMS (UiA) that logs in through the browser instead of an API token"
 requires-python = ">=3.11"
 dependencies = ["mcp>=2.3,<3", "httpx>=0.28", "playwright>=1.50"]

@@ -18,6 +18,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -65,7 +66,9 @@ def browser_path():
 
 def _launch(p, headless):
     """Persistent browser context: browser_path(), else installed Chrome or Edge in their standard
-    locations (macOS, Windows, Linux), else Playwright's own Chromium (`playwright install chromium`)."""
+    locations (macOS, Windows, Linux), else Playwright's own Chromium, downloaded on first use.
+    The login runs in its own profile, so which browser opens does not matter. Firefox and Safari
+    can't be driven (Playwright only drives its own patched builds of them)."""
     from playwright.sync_api import Error as PlaywrightError
 
     opts = {"user_data_dir": PROFILE, "headless": headless}
@@ -76,6 +79,13 @@ def _launch(p, headless):
             return p.chromium.launch_persistent_context(channel=channel, **opts)
         except PlaywrightError:
             pass
+    try:
+        return p.chromium.launch_persistent_context(**opts)
+    except PlaywrightError as e:
+        if "Executable doesn't exist" not in str(e):
+            raise
+    log("No Chrome, Edge, Brave or Chromium found: downloading Playwright's Chromium once (about 150 MB).")
+    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], stdout=subprocess.DEVNULL)
     return p.chromium.launch_persistent_context(**opts)
 
 
@@ -113,7 +123,7 @@ def login(interactive=True, timeout_s=300):
         try:
             ctx = _launch(p, headless=not interactive)
         except PlaywrightError as e:
-            log(f"Could not start a browser. Install Chrome, or run `uvx playwright install chromium`. ({e})")
+            log(f"Could not start a browser. ({e})")
             return False
         try:
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -847,13 +857,19 @@ def check():
     if pyproject.exists():  # the uvx package and `uv run canvas_mcp.py` must install the same dependencies
         import tomllib
 
-        inline = re.search(r"# dependencies = (\[.*\])", Path(__file__).read_text())[1]
-        assert json.loads(inline) == tomllib.loads(pyproject.read_text())["project"]["dependencies"], \
+        project = tomllib.loads(pyproject.read_text())["project"]
+        inline = re.search(r"# dependencies = (\[.*\])", Path(__file__).read_text(encoding="utf-8"))[1]
+        assert json.loads(inline) == project["dependencies"], \
             "dependencies differ between pyproject.toml and the script header"
+        for manifest in ("manifest.json", ".claude-plugin/plugin.json"):  # Claude Desktop bundle, Claude Code plugin
+            version = json.loads((pyproject.parent / manifest).read_text())["version"]
+            assert version == project["version"], f"{manifest} has version {version}, pyproject.toml {project['version']}"
     print("ok")
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, which can't print every name
+        stream.reconfigure(encoding="utf-8")
     cmd, *args = sys.argv[1:] or ["serve"]
     tools = {fn.__name__: fn for fn in TOOLS}
     try:

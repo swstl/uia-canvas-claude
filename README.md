@@ -8,10 +8,25 @@ students can't create their own access tokens.
 
 ## Install
 
-Needs [uv](https://docs.astral.sh/uv/) and Chrome, Edge, Brave or Chromium. With none of these, run
-`uvx playwright install chromium` once.
+Pick the section for the app you use. `/plugin` only exists in Claude Code (the terminal app), not in a
+Claude Desktop chat. Claude on the web (claude.ai) can't run this server at all: the login needs a
+browser on your own computer.
+
+Any browser works. The login uses Chrome, Edge, Brave or Chromium when one is installed, and otherwise
+downloads Playwright's own Chromium once (about 150 MB). The login window has its own profile, so it
+doesn't touch your normal browser. Firefox and Safari can't be automated, so they are not used.
+
+### Claude Desktop (Windows, macOS)
+
+Download [uia-canvas.mcpb](https://github.com/swstl/uia-canvas-mcp/releases/latest/download/uia-canvas.mcpb)
+and double-click it, or drag it into the Claude Desktop window (or Settings > Extensions > Advanced
+settings > Install Extension). Claude Desktop installs Python and the dependencies itself; you need
+nothing else. Then ask about Canvas in any chat. To update, install the newest `.mcpb` the same way.
 
 ### Claude Code
+
+Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) (Windows:
+`winget install --id=astral-sh.uv -e`, then restart the terminal).
 
 
 ```
@@ -27,8 +42,11 @@ Update with `/plugin marketplace update uia-canvas-claude`, `/plugin update canv
 
 ### Other AI tools
 
-The server is a Python package that any MCP client can start with `uvx` (uv's `npx`). Log in once first;
-this also downloads the dependencies, so the first start in your AI tool is quick:
+The server is a Python package that any MCP client can start with `uvx` (uv's `npx`). It needs
+[uv](https://docs.astral.sh/uv/getting-started/installation/) and git. Without git, use
+`https://github.com/swstl/uia-canvas-mcp/archive/refs/heads/main.zip#subdirectory=plugins/canvas` in place
+of the `git+...` value below. Log in once first; this also downloads the dependencies, so the first start
+in your AI tool is quick:
 
 ```bash
 uvx --from "git+https://github.com/swstl/uia-canvas-mcp#subdirectory=plugins/canvas" uia-canvas-mcp login
@@ -48,7 +66,7 @@ startup_timeout_sec = 60
 tool_timeout_sec = 600
 ```
 
-**Claude Desktop, Cursor (`~/.cursor/mcp.json`), Gemini CLI (`~/.gemini/settings.json`), Windsurf and
+**Cursor (`~/.cursor/mcp.json`), Gemini CLI (`~/.gemini/settings.json`), Windsurf and
 most others**
 
 ```json
@@ -101,12 +119,14 @@ skills.sh.json                    tells `npx skills` where the skill is
 plugins/canvas/                   the plugin: the only folder an install copies
   .claude-plugin/plugin.json      Claude Code plugin manifest
   .mcp.json                       starts canvas_mcp.py as the `canvas` MCP server (Claude Code)
+  manifest.json, .mcpbignore      the Claude Desktop bundle (uia-canvas.mcpb)
   pyproject.toml                  the `uia-canvas-mcp` Python package (uvx, any MCP client)
   canvas_mcp.py                   login, API client, the 13 MCP tools, CLI (one uv script)
   skills/canvas/SKILL.md          entry point: tool table, "where to look" guide, page map
   skills/canvas/global/*.md       one file per global menu page (Konto, Dashbord, Emner, Kalender, ...)
   skills/canvas/course/*.md       one file per Canvas course page (Hjem, Moduler, Oppgaver, ...)
   skills/canvas/course/external/  course menu tabs that are external (LTI) tools (Panopto, Timeplan, ...)
+.github/workflows/release.yml     a `v*` tag builds uia-canvas.mcpb and attaches it to a GitHub release
 .githooks/                        credential scan on commit and push (not installed)
 .claude/                          project notes and an optional push-on-stop hook (not installed)
 ```
@@ -135,7 +155,7 @@ uv run canvas_mcp.py check                       # offline self-check
 | ------------------ | ----------------------------- |
 | `CANVAS_URL`       | `https://uia.instructure.com` |
 | `CANVAS_FEIDE_ORG` | `uia.no`                      |
-| `CANVAS_BROWSER`   | first of brave, google-chrome-stable, google-chrome, chromium |
+| `CANVAS_BROWSER`   | first of brave, google-chrome-stable, google-chrome, chromium on PATH, then Chrome, Edge, Playwright's Chromium |
 
 ## Security
 
@@ -158,7 +178,9 @@ python3 .githooks/check_secrets.py    # scan every tracked file by hand
 
 The hooks block commits and pushes that contain session cookies, cookie files, tokens or keys. Mark a
 false positive with `secret-scan: allow` on that line; never use `--no-verify`. Bump `version` in
-`plugins/canvas/.claude-plugin/plugin.json` and `plugins/canvas/pyproject.toml` when installed copies
-should update. Dependencies are listed twice (pyproject and the script header); `canvas_mcp.py check`
+`plugins/canvas/.claude-plugin/plugin.json`, `plugins/canvas/pyproject.toml` and
+`plugins/canvas/manifest.json` when installed copies should update (`canvas_mcp.py check` fails when they
+differ), then push a tag such as `v0.5.0` to publish the Claude Desktop bundle.
+Dependencies are listed twice (pyproject and the script header); `canvas_mcp.py check`
 fails when they differ. Check the manifests with
 `claude plugin validate plugins/canvas` and `claude plugin validate .claude-plugin/marketplace.json`.

@@ -1,0 +1,30 @@
+{
+  "manifest_version": "0.4",
+  "name": "uia-canvas",
+  "display_name": "Canvas (UiA)",
+  "version": "0.5.0",
+  "description": "Read your Canvas LMS (UiA) from Claude: log in through the browser, no API token needed.",
+  "author": {
+    "name": "swstl"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/swstl/uia-canvas-mcp"
+  },
+  "server": {
+    "type": "uv",
+    "entry_point": "canvas_mcp.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--directory", "${__dirname}", "canvas_mcp.py", "serve"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  },
+  "keywords": ["canvas", "lms", "uia", "instructure"],
+  "license": "MIT"
+}
